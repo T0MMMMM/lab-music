@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.egg-info/
+data/raw/
+data/rhymes.db
+data/embeddings.npy
+data/genius/stats.json

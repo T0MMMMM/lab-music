@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhyme Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <nav class="site-nav" aria-label="Outils">
+      <a class="site-link" href="/" aria-current="page">Rhyme Finder</a>
+      <a class="site-link" href="/lab/">Le Lab</a>
+    </nav>
+    <p class="top-bar-status" id="status">Chargement</p>
+  </header>
+
+  <p class="edge-label" aria-hidden="true">Rimes rap français, édition 2026</p>
+
+  <main>
+    <section class="composer">
+      <form class="composer-form" id="query-form" role="search">
+        <label class="composer-label" for="query">Écris la fin de ta mesure</label>
+        <div class="composer-field" id="composer-field">
+          <input class="composer-input" id="query" type="text" enterkeyhint="search" placeholder="J'suis dans l'bloc" autocomplete="off" spellcheck="false" autofocus>
+          <button class="round-button" id="clear-query" type="button" aria-label="Effacer la phrase" hidden><svg class="cross-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
+        </div>
+        <div class="topic-row">
+          <label class="small-label" for="topic">Sur le thème</label>
+          <span class="topic-field">
+            <input class="topic-input" id="topic" type="text" placeholder="aucun" autocomplete="off" spellcheck="false">
+            <button class="round-button topic-clear" id="clear-topic" type="button" aria-label="Retirer le thème" hidden><svg class="cross-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
+          </span>
+          <ul class="pill-list" id="topic-suggestions" aria-label="Thèmes suggérés"></ul>
+        </div>
+      </form>
+
+      <div class="recent" id="recent" hidden>
+        <span class="small-label">Récemment</span>
+        <ul class="pill-list" id="recent-list"></ul>
+      </div>
+
+      <div class="heard" id="heard" hidden>
+        <span class="small-label">On entend</span>
+        <ol class="heard-syllables" id="heard-syllables"></ol>
+        <p class="heard-note" id="heard-note"></p>
+      </div>
+    </section>
+
+    <div class="workspace" id="workspace">
+      <details class="settings" id="settings">
+        <summary class="settings-summary">Réglages <span class="settings-changed" id="settings-changed"></span></summary>
+        <form class="settings-form" id="settings-form">
+          <fieldset class="setting" style="--index: 0">
+            <legend class="small-label">Registre</legend>
+            <div class="choice-list">
+              <label class="choice"><input class="visually-hidden" type="checkbox" name="register" value="courant"><span class="choice-name">Courant</span><span class="choice-example">le français de tous les jours</span></label>
+              <label class="choice"><input class="visually-hidden" type="checkbox" name="register" value="argot"><span class="choice-name">Argot</span><span class="choice-example">bendo, oseille, tieks</span></label>
+              <label class="choice"><input class="visually-hidden" type="checkbox" name="register" value="verlan"><span class="choice-name">Verlan</span><span class="choice-example">ouf, relou, vénère</span></label>
+              <label class="choice"><input class="visually-hidden" type="checkbox" name="register" value="emprunt"><span class="choice-name">Emprunts</span><span class="choice-example">wesh, drip, dinero</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="setting" style="--index: 1">
+            <legend class="small-label">Format</legend>
+            <div class="segmented">
+              <label class="segmented-option"><input class="visually-hidden" type="radio" name="format" value="all">Les deux</label>
+              <label class="segmented-option"><input class="visually-hidden" type="radio" name="format" value="word">Mots</label>
+              <label class="segmented-option"><input class="visually-hidden" type="radio" name="format" value="expression">Expressions</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="setting" style="--index: 2">
+            <legend class="small-label">Longueur des rimes</legend>
+            <div class="length-row">
+              De
+              <span class="stepper">
+                <button class="round-button" type="button" data-setting="minSyllables" data-step="-1" aria-label="Moins de syllabes minimum">−</button>
+                <output class="stepper-value" id="min-syllables">1</output>
+                <button class="round-button" type="button" data-setting="minSyllables" data-step="1" aria-label="Plus de syllabes minimum">+</button>
+              </span>
+              à
+              <span class="stepper">
+                <button class="round-button" type="button" data-setting="maxSyllables" data-step="-1" aria-label="Moins de syllabes maximum">−</button>
+                <output class="stepper-value" id="max-syllables">8</output>
+                <button class="round-button" type="button" data-setting="maxSyllables" data-step="1" aria-label="Plus de syllabes maximum">+</button>
+              </span>
+              syllabes
+            </div>
+          </fieldset>
+
+          <fieldset class="setting" style="--index: 3">
+            <legend class="small-label">Sens</legend>
+            <label class="switch">
+              <span>Coller au thème de ma phrase</span>
+              <input class="switch-input" type="checkbox" role="switch" name="useMeaning">
+            </label>
+            <div class="collapsible" id="meaning-strength">
+              <div class="collapsible-inner">
+                <input class="strength-range" type="range" name="themeStrength" min="5" max="100" step="5" aria-label="Importance du thème">
+                <div class="strength-scale"><span>Le son d'abord</span><output id="theme-strength-label"></output><span>Le sens d'abord</span></div>
+              </div>
+            </div>
+            <p class="setting-note" id="meaning-unavailable" hidden>Le modèle de sens n'est pas installé. Lance python -m rhymefinder.build pour l'ajouter.</p>
+          </fieldset>
+
+          <fieldset class="setting" style="--index: 4">
+            <legend class="small-label">Vocabulaire</legend>
+            <label class="switch">
+              <span>Cacher les mots rares</span>
+              <input class="switch-input" type="checkbox" role="switch" name="hideRareWords">
+            </label>
+          </fieldset>
+
+          <button class="text-button" id="settings-reset" type="button">Réinitialiser les réglages</button>
+        </form>
+      </details>
+
+      <section class="results" aria-live="polite">
+        <div class="results-toolbar" id="results-toolbar" hidden>
+          <div class="pill-list" id="type-tabs" role="group" aria-label="Types de rime"></div>
+          <div class="sort-switch" role="group" aria-label="Trier par">
+            Trier par
+            <button class="sort-option" type="button" data-sort="score" aria-pressed="true">Pertinence</button>
+            <button class="sort-option" type="button" data-sort="sound" aria-pressed="false">Son</button>
+            <button class="sort-option" type="button" data-sort="usage" aria-pressed="false">Usage rap</button>
+          </div>
+        </div>
+        <div class="results-body" id="results-body"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="copy-overlay" id="copy-overlay" role="status">
+    <span class="copy-overlay-title">Copié</span>
+    <span class="copy-overlay-word" id="copy-overlay-word"></span>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

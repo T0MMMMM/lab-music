@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Lab, Rhyme Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="lab.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <nav class="site-nav" aria-label="Outils">
+      <a class="site-link" href="/">Rhyme Finder</a>
+      <a class="site-link" href="/lab/" aria-current="page">Le Lab</a>
+    </nav>
+    <div class="top-bar-actions">
+      <button class="round-button" id="undo" type="button" data-icon="undo" title="Annuler" aria-label="Annuler"></button>
+      <button class="round-button" id="save-idea" type="button" data-icon="bookmark" title="Garder cette idée" aria-label="Garder cette idée"></button>
+      <button class="ghost-button" type="button" popovertarget="project-menu" data-icon="folder">Projet</button>
+    </div>
+  </header>
+
+  <div class="menu" id="project-menu" popover>
+    <button class="menu-item" id="open-ideas" type="button" data-icon="bookmark">Mes idées</button>
+    <hr class="menu-separator">
+    <button class="menu-item" id="import-project" type="button" data-icon="upload">Importer un projet</button>
+    <button class="menu-item" id="export-project" type="button" data-icon="download">Exporter le projet</button>
+    <hr class="menu-separator">
+    <button class="menu-item" id="export-midi" type="button" data-icon="notes">Exporter la mélodie (MIDI)</button>
+    <button class="menu-item" id="export-lyrics" type="button" data-icon="text">Exporter les paroles</button>
+  </div>
+  <input id="project-file" type="file" accept=".lab" hidden>
+
+  <main>
+    <section class="composer beat-panel" id="beat-panel" aria-label="Ma prod">
+      <label class="beat-title">
+        <input class="visually-hidden" id="beat-file" type="file" accept="audio/*">
+        <span class="beat-name" id="beat-name">Charge ta prod</span>
+        <span class="ghost-button" data-icon="upload"><span id="beat-action">Choisir un fichier</span></span>
+      </label>
+      <canvas class="waveform" id="waveform" tabindex="0" role="slider" aria-label="Position dans la prod" aria-valuemin="0"></canvas>
+
+      <div class="player">
+        <div class="player-controls">
+          <button class="round-button" id="rewind" type="button" data-icon="back" title="Revenir au début" aria-label="Revenir au début"></button>
+          <button class="play-button" id="play" type="button" aria-label="Lire"><span class="play-glyph"></span></button>
+          <button class="round-button" id="toggle-loop" type="button" data-icon="loop" title="Boucler 4 mesures" aria-label="Boucler 4 mesures"></button>
+          <button class="round-button" id="toggle-metronome" type="button" data-icon="metronome" title="Métronome" aria-label="Métronome"></button>
+        </div>
+        <p class="player-time"><output id="current-time">0:00</output> <span id="total-time"></span></p>
+        <p class="player-context" id="player-context"></p>
+        <button class="ghost-button" id="release-take" type="button" data-icon="close" hidden>Retirer la prise</button>
+        <div class="player-menus">
+          <button class="ghost-button" type="button" popovertarget="tempo-menu" data-icon="tuning"><output id="tempo-label"></output></button>
+          <button class="ghost-button" type="button" popovertarget="mixer-menu" data-icon="mixer">Volumes</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="menu menu--panel" id="tempo-menu" popover>
+      <label class="menu-field"><span class="small-label">BPM</span><input class="tempo-input" id="tempo" type="number" min="60" max="200" step="0.1"></label>
+      <button class="text-button" id="guess-tempo" type="button">Deviner depuis la prod</button>
+      <div class="menu-field">
+        <span class="small-label">Caler le métronome</span>
+        <div class="segmented">
+          <button class="segmented-option" type="button" data-shift-seconds="-0.01">Plus tôt</button>
+          <button class="segmented-option" type="button" data-shift-seconds="0.01">Plus tard</button>
+          <button class="segmented-option" type="button" data-shift-beats="1">+ 1 temps</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu menu--panel" id="mixer-menu" popover>
+      <label class="menu-field"><span class="small-label">Prod</span><input class="strength-range" type="range" data-project-number="beatVolume" min="0" max="1" step="0.01"></label>
+      <label class="menu-field"><span class="small-label">Voix guide</span><input class="strength-range" type="range" data-project-number="guideVolume" min="0" max="1" step="0.01"></label>
+      <label class="menu-field"><span class="small-label">Mes prises</span><input class="strength-range" type="range" data-project-number="takeVolume" min="0" max="1.5" step="0.01"></label>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Étapes">
+      <button class="tab" role="tab" id="tab-flow" aria-controls="panel-flow" type="button">Flow</button>
+      <button class="tab" role="tab" id="tab-melody" aria-controls="panel-melody" type="button">Mélodie</button>
+      <button class="tab" role="tab" id="tab-voice" aria-controls="panel-voice" type="button">Yaourt</button>
+      <button class="tab" role="tab" id="tab-lyrics" aria-controls="panel-lyrics" type="button">Paroles</button>
+    </div>
+
+    <section class="workspace" role="tabpanel" id="panel-flow" aria-labelledby="tab-flow">
+      <div class="lab-settings">
+        <fieldset class="setting">
+          <legend class="small-label">Style</legend>
+          <div class="choice-list" id="flow-styles"></div>
+        </fieldset>
+        <label class="setting">
+          <span class="small-label">Nombre de syllabes</span>
+          <input class="strength-range" type="range" data-project-number="density" min="0" max="1" step="0.05">
+          <span class="strength-scale"><span>Peu</span><span>Beaucoup</span></span>
+        </label>
+      </div>
+      <div class="stage">
+        <div class="stage-header">
+          <button class="main-button" id="generate-flow" type="button" data-icon="dice">Nouveau flow</button>
+          <p class="setting-note">Relance jusqu'à hocher la tête. Le cadenas protège une mesure.</p>
+        </div>
+        <div class="flow-grid" id="flow-grid"></div>
+        <p class="setting-note">Crème : une syllabe. Orange : une syllabe appuyée. Clique une case pour la changer.</p>
+      </div>
+    </section>
+
+    <section class="workspace" role="tabpanel" id="panel-melody" aria-labelledby="tab-melody" hidden>
+      <div class="lab-settings">
+        <div class="setting">
+          <span class="small-label">Tonalité</span>
+          <button class="select-button" type="button" popovertarget="key-menu"><output id="key-label"></output><span data-icon="chevron"></span></button>
+        </div>
+        <fieldset class="setting">
+          <legend class="small-label">Forme</legend>
+          <div class="shape-list" id="melody-shapes"></div>
+        </fieldset>
+        <fieldset class="setting">
+          <legend class="small-label">Notes différentes</legend>
+          <div class="segmented" id="note-counts"></div>
+        </fieldset>
+        <fieldset class="setting">
+          <legend class="small-label">Ta voix</legend>
+          <div class="segmented" id="voice-ranges"></div>
+        </fieldset>
+      </div>
+      <div class="stage">
+        <div class="stage-header">
+          <button class="main-button" id="generate-melody" type="button" data-icon="dice">Nouvelle mélodie</button>
+          <p class="setting-note">Les lignes claires sont les notes les plus sûres. Clique pour déplacer une syllabe.</p>
+        </div>
+        <div class="melody-scroll"><div class="melody-grid" id="melody-grid"></div></div>
+      </div>
+    </section>
+
+    <div class="menu menu--panel" id="key-menu" popover>
+      <div class="menu-field" id="suggested-keys-field">
+        <span class="small-label">Probables pour ta prod</span>
+        <div class="choice-list" id="suggested-keys"></div>
+      </div>
+      <div class="menu-field">
+        <span class="small-label">Toutes les notes</span>
+        <div class="note-list" id="root-notes"></div>
+      </div>
+      <div class="segmented" id="modes"></div>
+      <button class="ghost-button" id="play-chord" type="button" data-icon="ear">Écouter l'accord</button>
+      <p class="setting-note">L'accord se fond dans la prod ? C'est la bonne tonalité.</p>
+    </div>
+
+    <section class="workspace" role="tabpanel" id="panel-voice" aria-labelledby="tab-voice" hidden>
+      <div class="lab-settings">
+        <div class="setting">
+          <label class="small-label" for="device">Micro</label>
+          <select class="device-select" id="device"></select>
+          <div class="level-meter" id="level-meter" role="img" aria-label="Niveau du micro"></div>
+          <button class="ghost-button" id="test-microphone" type="button" data-icon="ear">Tester ma voix</button>
+        </div>
+        <fieldset class="setting">
+          <legend class="small-label">Son du micro</legend>
+          <div class="segmented" id="capture-modes"></div>
+        </fieldset>
+        <label class="switch">
+          <span>Voix guide pendant la prise</span>
+          <input class="switch-input" id="guide-while-recording" type="checkbox" role="switch">
+        </label>
+        <label class="setting">
+          <span class="small-label">Avancer la voix : <output id="voice-advance-label"></output></span>
+          <input class="strength-range" id="voice-advance" type="range" min="0" max="400" step="5">
+          <span class="setting-note">Augmente si ta voix sonne en retard.</span>
+        </label>
+      </div>
+      <div class="stage">
+        <div class="stage-header">
+          <button class="main-button main-button--record" id="record" type="button" data-icon="microphone"><span id="record-label">Enregistrer</span></button>
+          <p class="setting-note">Mets ton casque et chante n'importe quoi. Chaque tour de boucle devient une prise.</p>
+        </div>
+        <ul class="take-list" id="takes"></ul>
+        <button class="text-button" id="delete-unkept-takes" type="button">Supprimer les prises sans étoile</button>
+      </div>
+    </section>
+
+    <section class="workspace" role="tabpanel" id="panel-lyrics" aria-labelledby="tab-lyrics" hidden>
+      <div class="stage">
+        <p class="setting-note">Une ligne par mesure. Chaque syllabe se pose sur une case de ton flow.</p>
+        <div class="lyric-list" id="lyrics"></div>
+      </div>
+      <aside class="rhymes" aria-live="polite">
+        <h2 class="small-label" id="rhymes-title"></h2>
+        <div class="rhyme-suggestions" id="rhymes"></div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="menu" id="take-menu" popover>
+    <button class="menu-item" id="export-take" type="button" data-icon="download">Exporter en WAV</button>
+    <button class="menu-item" id="delete-take" type="button" data-icon="trash">Supprimer</button>
+  </div>
+
+  <dialog class="ideas-dialog" id="ideas-dialog" aria-labelledby="ideas-title">
+    <header class="ideas-header">
+      <h2 class="message-title" id="ideas-title">Mes idées</h2>
+      <button class="round-button" id="close-ideas" type="button" data-icon="close" aria-label="Fermer"></button>
+    </header>
+    <ul class="idea-list" id="ideas"></ul>
+  </dialog>
+
+  <div class="count-in" id="count-in" aria-hidden="true"></div>
+  <div class="toast toast--long" id="toast" role="status"></div>
+</body>
+</html>
